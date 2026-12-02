@@ -305,7 +305,7 @@ export function getBillingViewHtml(): string {
                 ₹\${Number(p.amount || 0).toLocaleString('en-IN')}
               </td>
               <td class="py-3 px-3">
-                <span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase bg-emerald-100 text-emerald-800 border border-emerald-200">
+                <span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase \${p.status === 'SUCCESS' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : p.status === 'PENDING' ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-rose-100 text-rose-800 border border-rose-200'}">
                   \${p.status}
                 </span>
               </td>
