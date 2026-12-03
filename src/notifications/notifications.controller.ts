@@ -19,6 +19,16 @@ export class NotificationsController {
     return this.notificationsService.getAll();
   }
 
+  @Get('assistant')
+  async getAssistantBriefing() {
+    return this.notificationsService.getAssistantBriefing();
+  }
+
+  @Post('assistant/query')
+  async queryAssistant(@Body() body: { question?: string }) {
+    return this.notificationsService.queryAssistant(body?.question || '');
+  }
+
   @Get('student')
   async getStudentNotifications(
     @Query('studentName') name?: string,

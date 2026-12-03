@@ -34,3 +34,48 @@ export interface CreateNotificationDto {
   actionUrl?: string;
   actionLabel?: string;
 }
+
+export type AssistantAlertType =
+  | 'COMPLAINT'
+  | 'UNPAID_FEE'
+  | 'ADMISSION'
+  | 'BOOKING'
+  | 'MAINTENANCE_ROOM';
+
+export type AssistantAlertSeverity = 'urgent' | 'warning' | 'info';
+
+export interface AssistantAlert {
+  id: string;
+  type: AssistantAlertType;
+  severity: AssistantAlertSeverity;
+  title: string;
+  botMessage: string;
+  roomNumber?: string;
+  residentName?: string;
+  amountDue?: number;
+  actionUrl: string;
+  actionLabel: string;
+  createdAt: string;
+}
+
+export interface AssistantBriefing {
+  greeting: string;
+  alerts: AssistantAlert[];
+  summary: {
+    totalAlerts: number;
+    complaintsCount: number;
+    unpaidCount: number;
+    pendingAdmissionsCount: number;
+    maintenanceRoomsCount: number;
+    occupiedBeds: number;
+    totalCapacity: number;
+    totalRevenue: number;
+  };
+  generatedAt: string;
+}
+
+export interface AssistantQueryResponse {
+  reply: string;
+  alerts: AssistantAlert[];
+  generatedAt: string;
+}

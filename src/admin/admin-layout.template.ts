@@ -431,10 +431,110 @@ export function renderAdminLayout(options: AdminLayoutOptions): string {
   </div>
 
   <!-- Real-time Emergency Toast Notification Container -->
-  <div id="notif-toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+  <div id="notif-toast-container" class="fixed bottom-24 right-6 z-40 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed top-5 right-6 z-50 hidden bg-[#2D3748] text-white px-5 py-3 rounded-2xl shadow-xl text-xs font-semibold"></div>
+
+  <!-- ========================================================================= -->
+  <!-- FLOATING NOOK AI-STYLE ASSISTANT (RESIDENT PORTAL MONITOR)                -->
+  <!-- ========================================================================= -->
+  <!-- Proactive Speech Bubble Peek -->
+  <div id="nook-bot-peek" class="hidden fixed bottom-24 right-6 z-40 w-80 max-w-[calc(100vw-3rem)] bg-white rounded-2xl shadow-2xl border border-teal-200/80 p-3.5 cursor-pointer transition-all hover:border-teal-400" onclick="openNookAssistant()">
+    <div class="flex items-start gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-slate-900 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+        <i data-lucide="sparkles" class="w-4 h-4 text-teal-200"></i>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-teal-700 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            Nook Assistant
+          </span>
+          <button type="button" onclick="event.stopPropagation(); dismissBotPeek()" class="text-slate-400 hover:text-slate-700 p-0.5 cursor-pointer" title="Dismiss preview">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <p id="nook-bot-peek-text" class="text-xs font-semibold text-slate-800 mt-1 leading-snug line-clamp-3"></p>
+        <span class="inline-flex items-center gap-1 text-[10px] font-bold text-teal-700 mt-1.5">
+          <span>Open Assistant</span>
+          <i data-lucide="chevron-right" class="w-3 h-3"></i>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Chat Drawer -->
+  <div id="nook-bot-panel" class="hidden fixed bottom-24 right-6 z-50 w-[calc(100vw-2rem)] sm:w-[400px] h-[540px] max-h-[78vh] bg-white rounded-3xl shadow-2xl border border-slate-200/90 flex flex-col overflow-hidden">
+    <!-- Header -->
+    <div class="px-4 py-3.5 bg-gradient-to-r from-slate-900 via-slate-800 to-teal-900 text-white flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2.5">
+        <div class="relative w-9 h-9 rounded-2xl bg-gradient-to-tr from-teal-500 to-emerald-400 flex items-center justify-center shadow-md shrink-0">
+          <i data-lucide="bot" class="w-5 h-5 text-white"></i>
+          <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-slate-900"></span>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h4 class="text-xs font-extrabold tracking-tight">Nook Assistant</h4>
+            <span class="px-1.5 py-0.5 rounded-full bg-teal-500/25 border border-teal-400/30 text-[9px] font-bold text-teal-200">LIVE</span>
+          </div>
+          <p class="text-[10px] text-slate-300 leading-none mt-0.5">Resident Portal Alert Monitor</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1">
+        <button type="button" onclick="loadAssistantBriefing(true)" class="p-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer" title="Refresh live portal status">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="nook-bot-refresh-icon"></i>
+        </button>
+        <button type="button" onclick="toggleNookAssistant(false)" class="p-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer" title="Close assistant">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Counters Strip -->
+    <div class="px-3 py-2 bg-slate-50 border-b border-slate-100 flex items-center gap-1.5 overflow-x-auto text-[10px] font-bold shrink-0">
+      <button type="button" onclick="sendBotQuery('Any AC or repair complaints?')" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200/80 hover:bg-amber-100 transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1">
+        <i data-lucide="wrench" class="w-3 h-3"></i>
+        <span id="bot-count-complaints">0 Complaints</span>
+      </button>
+      <button type="button" onclick="sendBotQuery('Who did not pay hostel fees?')" class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-200/80 hover:bg-rose-100 transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1">
+        <i data-lucide="credit-card" class="w-3 h-3"></i>
+        <span id="bot-count-unpaid">0 Unpaid Fees</span>
+      </button>
+      <button type="button" onclick="sendBotQuery('Any pending admissions?')" class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200/80 hover:bg-blue-100 transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1">
+        <i data-lucide="user-plus" class="w-3 h-3"></i>
+        <span id="bot-count-admissions">0 Admissions</span>
+      </button>
+    </div>
+
+    <!-- Chat Messages Stream -->
+    <div id="nook-bot-messages" class="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-3 bg-[#F8FAFC]">
+      <div class="text-center py-8 text-xs text-slate-400">Connecting to Resident Portal monitor...</div>
+    </div>
+
+    <!-- Quick Question Chips -->
+    <div class="px-3 py-2 bg-white border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto shrink-0">
+      <button type="button" onclick="sendBotQuery('Show all alerts')" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-800 text-[10px] font-semibold whitespace-nowrap cursor-pointer transition-colors">All Alerts</button>
+      <button type="button" onclick="sendBotQuery('AC repair complaints')" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-800 text-[10px] font-semibold whitespace-nowrap cursor-pointer transition-colors">AC Complaints</button>
+      <button type="button" onclick="sendBotQuery('Missing or unpaid fees')" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-800 text-[10px] font-semibold whitespace-nowrap cursor-pointer transition-colors">Unpaid Fees</button>
+      <button type="button" onclick="sendBotQuery('Occupancy summary')" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-800 text-[10px] font-semibold whitespace-nowrap cursor-pointer transition-colors">Occupancy</button>
+    </div>
+
+    <!-- Chat Input -->
+    <form id="nook-bot-form" onsubmit="handleBotSubmit(event)" class="p-3 bg-white border-t border-slate-100 flex items-center gap-2 shrink-0">
+      <input type="text" id="nook-bot-input" placeholder="Ask about a room, fee, or complaint..." autocomplete="off" class="flex-1 px-3.5 py-2 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-teal-500">
+      <button type="submit" class="w-9 h-9 rounded-2xl teal-gradient text-white flex items-center justify-center shadow-sm hover:opacity-95 active:scale-95 transition-all cursor-pointer shrink-0" title="Send">
+        <i data-lucide="send" class="w-4 h-4"></i>
+      </button>
+    </form>
+  </div>
+
+  <!-- Floating Bot Trigger Button -->
+  <button id="nook-bot-fab" type="button" onclick="toggleNookAssistant()" title="Nook Assistant — Resident Portal Alerts" class="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-gradient-to-tr from-slate-900 via-teal-800 to-teal-500 text-white shadow-2xl border-2 border-white/80 flex items-center justify-center hover:scale-105 active:scale-95 transition-all cursor-pointer group">
+    <span id="nook-bot-pulse" class="hidden absolute inset-0 rounded-full bg-teal-400/40 animate-ping pointer-events-none"></span>
+    <i data-lucide="bot" class="w-6 h-6 relative z-10 group-hover:rotate-6 transition-transform"></i>
+    <span id="nook-bot-badge" class="hidden absolute -top-1 -right-1 min-w-[20px] h-5 px-1.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white shadow-sm z-20">0</span>
+  </button>
 
   <!-- Shared Utility Scripts -->
   <script>
@@ -818,6 +918,295 @@ export function renderAdminLayout(options: AdminLayoutOptions): string {
     // Auto-polling every 15 seconds
     setInterval(loadAdminNotifications, 15000);
     window.addEventListener('DOMContentLoaded', loadAdminNotifications);
+
+    /* ========================================================================= */
+    /* FLOATING NOOK ASSISTANT WIDGET (PROACTIVE RESIDENT PORTAL MONITOR)        */
+    /* ========================================================================= */
+    let assistantBriefingCache = null;
+    let knownAssistantAlertIds = new Set();
+    let assistantInitialized = false;
+    let assistantMessagesRendered = false;
+
+    function escapeBotHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function openNookAssistant() {
+      toggleNookAssistant(true);
+    }
+
+    function toggleNookAssistant(force) {
+      const panel = document.getElementById('nook-bot-panel');
+      const peek = document.getElementById('nook-bot-peek');
+      if (!panel) return;
+
+      const isHidden = panel.classList.contains('hidden');
+      const shouldOpen = force !== undefined ? force : isHidden;
+
+      if (shouldOpen) {
+        panel.classList.remove('hidden');
+        if (peek) peek.classList.add('hidden');
+        if (!assistantMessagesRendered) {
+          loadAssistantBriefing(true);
+        }
+        lucide.createIcons();
+        const input = document.getElementById('nook-bot-input');
+        if (input) setTimeout(() => input.focus(), 50);
+      } else {
+        panel.classList.add('hidden');
+      }
+    }
+
+    function dismissBotPeek() {
+      const peek = document.getElementById('nook-bot-peek');
+      if (peek) peek.classList.add('hidden');
+      try { sessionStorage.setItem('nook_bot_peek_dismissed', '1'); } catch (e) {}
+    }
+
+    function showBotPeek(text) {
+      const panel = document.getElementById('nook-bot-panel');
+      const peek = document.getElementById('nook-bot-peek');
+      const peekText = document.getElementById('nook-bot-peek-text');
+      if (!peek || !peekText || !text) return;
+      if (panel && !panel.classList.contains('hidden')) return;
+
+      peekText.innerText = text;
+      peek.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function renderAlertCardHtml(a) {
+      let borderCls = 'border-slate-200 bg-white';
+      let badgeCls = 'bg-slate-100 text-slate-700';
+      let iconName = 'bell';
+      let typeLabel = 'PORTAL ALERT';
+
+      if (a.type === 'COMPLAINT') {
+        iconName = 'wrench';
+        typeLabel = 'COMPLAINT';
+        if (a.severity === 'urgent') {
+          borderCls = 'border-rose-200 bg-rose-50/40';
+          badgeCls = 'bg-rose-100 text-rose-800';
+        } else {
+          borderCls = 'border-amber-200 bg-amber-50/40';
+          badgeCls = 'bg-amber-100 text-amber-800';
+        }
+      } else if (a.type === 'UNPAID_FEE') {
+        iconName = 'credit-card';
+        typeLabel = 'UNPAID FEE';
+        borderCls = a.severity === 'urgent' ? 'border-rose-200 bg-rose-50/50' : 'border-amber-200 bg-amber-50/50';
+        badgeCls = a.severity === 'urgent' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800';
+      } else if (a.type === 'ADMISSION') {
+        iconName = 'user-plus';
+        typeLabel = 'ADMISSION';
+        borderCls = 'border-blue-200 bg-blue-50/40';
+        badgeCls = 'bg-blue-100 text-blue-800';
+      } else if (a.type === 'MAINTENANCE_ROOM') {
+        iconName = 'alert-triangle';
+        typeLabel = 'ROOM STATUS';
+        borderCls = 'border-slate-200 bg-slate-50';
+        badgeCls = 'bg-slate-200 text-slate-700';
+      }
+
+      const roomPill = a.roomNumber
+        ? '<span class="px-1.5 py-0.5 rounded bg-slate-900 text-white text-[9px] font-mono font-bold">Room ' + escapeBotHtml(a.roomNumber) + '</span>'
+        : '';
+
+      return '<div class="p-2.5 rounded-2xl border ' + borderCls + ' shadow-2xs space-y-1.5">' +
+        '<div class="flex items-center justify-between gap-1.5 flex-wrap">' +
+          '<div class="flex items-center gap-1.5">' +
+            '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase ' + badgeCls + '">' +
+              '<i data-lucide="' + iconName + '" class="w-2.5 h-2.5"></i>' +
+              typeLabel +
+            '</span>' +
+            roomPill +
+          '</div>' +
+          '<span class="text-[9px] text-slate-400 font-medium">' + getRelativeTime(a.createdAt) + '</span>' +
+        '</div>' +
+        '<p class="text-[11px] text-slate-700 font-medium leading-snug">' + escapeBotHtml(a.botMessage) + '</p>' +
+        '<div class="flex justify-end">' +
+          '<a href="' + escapeBotHtml(a.actionUrl || '/admin') + '" class="inline-flex items-center gap-0.5 text-[10px] font-bold text-teal-700 hover:text-teal-900 hover:underline no-underline">' +
+            '<span>' + escapeBotHtml(a.actionLabel || 'View') + '</span>' +
+            '<i data-lucide="chevron-right" class="w-3 h-3"></i>' +
+          '</a>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function appendBotBubble(text, alerts) {
+      const container = document.getElementById('nook-bot-messages');
+      if (!container) return;
+
+      const cardsHtml = (alerts && alerts.length > 0)
+        ? '<div class="space-y-2 mt-2">' + alerts.map(renderAlertCardHtml).join('') + '</div>'
+        : '';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'flex items-start gap-2';
+      wrap.innerHTML = '<div class="w-7 h-7 rounded-xl bg-gradient-to-tr from-slate-900 to-teal-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">' +
+        '<i data-lucide="sparkles" class="w-3.5 h-3.5 text-teal-200"></i>' +
+      '</div>' +
+      '<div class="flex-1 min-w-0 bg-white border border-slate-200/80 rounded-2xl rounded-tl-sm p-3 shadow-2xs">' +
+        '<p class="text-xs font-semibold text-slate-800 leading-relaxed">' + escapeBotHtml(text) + '</p>' +
+        cardsHtml +
+      '</div>';
+
+      container.appendChild(wrap);
+      container.scrollTop = container.scrollHeight;
+      lucide.createIcons();
+    }
+
+    function appendUserBubble(text) {
+      const container = document.getElementById('nook-bot-messages');
+      if (!container) return;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'flex justify-end';
+      wrap.innerHTML = '<div class="max-w-[82%] px-3.5 py-2 rounded-2xl rounded-tr-sm teal-gradient text-white text-xs font-semibold shadow-xs">' +
+        escapeBotHtml(text) +
+      '</div>';
+
+      container.appendChild(wrap);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function updateBotBadges(summary) {
+      const badge = document.getElementById('nook-bot-badge');
+      const pulse = document.getElementById('nook-bot-pulse');
+      const compEl = document.getElementById('bot-count-complaints');
+      const unpaidEl = document.getElementById('bot-count-unpaid');
+      const admEl = document.getElementById('bot-count-admissions');
+
+      const actionCount = (summary.complaintsCount || 0) + (summary.unpaidCount || 0) + (summary.pendingAdmissionsCount || 0);
+
+      if (badge) {
+        if (actionCount > 0) {
+          badge.innerText = actionCount > 99 ? '99+' : String(actionCount);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+      if (pulse) {
+        if ((summary.complaintsCount || 0) + (summary.unpaidCount || 0) > 0) {
+          pulse.classList.remove('hidden');
+        } else {
+          pulse.classList.add('hidden');
+        }
+      }
+      if (compEl) compEl.innerText = (summary.complaintsCount || 0) + ' Complaints';
+      if (unpaidEl) unpaidEl.innerText = (summary.unpaidCount || 0) + ' Unpaid Fees';
+      if (admEl) admEl.innerText = (summary.pendingAdmissionsCount || 0) + ' Admissions';
+    }
+
+    async function loadAssistantBriefing(resetMessages) {
+      const spin = document.getElementById('nook-bot-refresh-icon');
+      if (spin && resetMessages) spin.classList.add('animate-spin');
+
+      try {
+        const res = await fetch('/api/notifications/assistant');
+        if (!res.ok) return;
+        const data = await res.json();
+        assistantBriefingCache = data;
+        const alerts = data.alerts || [];
+        updateBotBadges(data.summary || {});
+
+        // Detect brand-new resident portal alerts (complaints / unpaid fees / admissions)
+        const newAlerts = alerts.filter(a => !knownAssistantAlertIds.has(a.id));
+        alerts.forEach(a => knownAssistantAlertIds.add(a.id));
+
+        if (!assistantInitialized) {
+          assistantInitialized = true;
+          let dismissed = false;
+          try { dismissed = sessionStorage.getItem('nook_bot_peek_dismissed') === '1'; } catch (e) {}
+          const topPriority = alerts.find(a => a.type === 'COMPLAINT' || a.type === 'UNPAID_FEE');
+          if (!dismissed && topPriority) {
+            showBotPeek(topPriority.botMessage);
+          }
+        } else if (newAlerts.length > 0) {
+          const important = newAlerts.find(a => a.type === 'COMPLAINT' || a.type === 'UNPAID_FEE') || newAlerts[0];
+          if (important) {
+            showBotPeek('New alert: ' + important.botMessage);
+            const panel = document.getElementById('nook-bot-panel');
+            if (panel && !panel.classList.contains('hidden')) {
+              appendBotBubble('New live update from Resident Portal:', newAlerts);
+            }
+          }
+        }
+
+        const panel = document.getElementById('nook-bot-panel');
+        if (resetMessages || (panel && !panel.classList.contains('hidden') && !assistantMessagesRendered)) {
+          const container = document.getElementById('nook-bot-messages');
+          if (container) container.innerHTML = '';
+          appendBotBubble(data.greeting, alerts.slice(0, 8));
+          assistantMessagesRendered = true;
+        }
+      } catch (err) {
+        console.warn('Silent notice: assistant sync error', err);
+      } finally {
+        if (spin) spin.classList.remove('animate-spin');
+      }
+    }
+
+    async function sendBotQuery(question) {
+      const q = (question || '').trim();
+      if (!q) return;
+
+      const panel = document.getElementById('nook-bot-panel');
+      if (panel && panel.classList.contains('hidden')) {
+        toggleNookAssistant(true);
+      }
+
+      if (!assistantMessagesRendered) {
+        const container = document.getElementById('nook-bot-messages');
+        if (container) container.innerHTML = '';
+        assistantMessagesRendered = true;
+      }
+
+      appendUserBubble(q);
+
+      const container = document.getElementById('nook-bot-messages');
+      const typing = document.createElement('div');
+      typing.id = 'nook-bot-typing';
+      typing.className = 'flex items-center gap-2 text-[11px] text-slate-400 pl-1';
+      typing.innerHTML = '<span class="w-2 h-2 rounded-full bg-teal-500 animate-bounce"></span><span>Checking live resident portal data...</span>';
+      if (container) {
+        container.appendChild(typing);
+        container.scrollTop = container.scrollHeight;
+      }
+
+      try {
+        const res = await fetch('/api/notifications/assistant/query', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: q })
+        });
+        if (typing.parentElement) typing.remove();
+        if (!res.ok) throw new Error('Assistant query failed');
+        const data = await res.json();
+        appendBotBubble(data.reply, data.alerts || []);
+      } catch (err) {
+        if (typing.parentElement) typing.remove();
+        appendBotBubble('Could not reach the server right now. Please try again.', []);
+      }
+    }
+
+    function handleBotSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('nook-bot-input');
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      sendBotQuery(val);
+    }
+
+    setInterval(function() { loadAssistantBriefing(false); }, 15000);
+    window.addEventListener('DOMContentLoaded', function() { loadAssistantBriefing(false); });
 
     lucide.createIcons();
   </script>
