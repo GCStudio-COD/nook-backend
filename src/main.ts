@@ -28,6 +28,7 @@ async function bootstrap() {
       { path: 'admin/admissions', method: RequestMethod.GET },
       { path: 'admin/billing', method: RequestMethod.GET },
       { path: 'admin/rooms', method: RequestMethod.GET },
+      { path: 'admin/residents', method: RequestMethod.GET },
       { path: 'admin/maintenance', method: RequestMethod.GET },
       { path: 'admin/hostels', method: RequestMethod.GET },
       { path: 'admin/floorplan', method: RequestMethod.GET },

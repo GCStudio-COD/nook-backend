@@ -1,4 +1,10 @@
-import { Controller, Get, Res } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Res,
+} from '@nestjs/common';
 import { Response } from 'express';
 import { AdminService } from './admin.service';
 import { getDashboardViewHtml } from './views/dashboard.view';
@@ -7,6 +13,7 @@ import { getFloorplanViewHtml } from './views/floorplan.view';
 import { getAdmissionsViewHtml } from './views/admissions.view';
 import { getBillingViewHtml } from './views/billing.view';
 import { getRoomsViewHtml } from './views/rooms.view';
+import { getResidentsViewHtml } from './views/residents.view';
 import { getMaintenanceViewHtml } from './views/maintenance.view';
 
 @Controller('admin')
@@ -77,6 +84,34 @@ export class AdminController {
   getRoomsPage(@Res() res: Response) {
     res.setHeader('Content-Type', 'text/html');
     return res.send(getRoomsViewHtml());
+  }
+
+  /**
+   * 7. All Residents Directory View
+   * GET /admin/residents
+   */
+  @Get('residents')
+  getResidentsPage(@Res() res: Response) {
+    res.setHeader('Content-Type', 'text/html');
+    return res.send(getResidentsViewHtml());
+  }
+
+  /**
+   * REST API: Unified All Residents Directory with Fee & Room Status
+   * GET /api/admin/residents/data
+   */
+  @Get('residents/data')
+  async getAllResidents() {
+    return this.adminService.getAllResidents();
+  }
+
+  /**
+   * REST API: Add a Resident directly (Name, Phone, Email, Parent Number, optional Room)
+   * POST /api/admin/residents/data
+   */
+  @Post('residents/data')
+  async createResident(@Body() body: any) {
+    return this.adminService.createResident(body);
   }
 
   /**

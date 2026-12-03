@@ -88,6 +88,7 @@ export function getRoomsViewHtml(): string {
               <option value="DELUXE_AC">Deluxe AC</option>
               <option value="SUPER_DELUXE_AC">Super Deluxe AC</option>
               <option value="NORMAL_NON_AC">Normal Non-AC</option>
+              <option value="STANDARD_NON_AC">Standard Non-AC</option>
             </select>
 
             <!-- Vacant only checkbox -->
@@ -162,6 +163,7 @@ export function getRoomsViewHtml(): string {
                   <option value="DELUXE_AC">Deluxe AC</option>
                   <option value="SUPER_DELUXE_AC">Super Deluxe AC</option>
                   <option value="NORMAL_NON_AC">Normal Non-AC</option>
+                  <option value="STANDARD_NON_AC">Standard Non-AC</option>
                 </select>
               </div>
             </div>
@@ -446,7 +448,7 @@ export function getRoomsViewHtml(): string {
             typePill = '<span class="px-2 py-0.5 rounded text-[9px] font-bold bg-teal-50 text-teal-800 border border-teal-200">DELUXE AC</span>';
           }
 
-          const campusName = r.hostel?.name || 'Saltmere Campus';
+          const campusName = r.hostel?.name || 'Nook Living';
 
           // Bed Slots Interactive Grid
           const bedsHtml = (r.beds || []).map(bed => {

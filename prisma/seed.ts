@@ -3,13 +3,6 @@ import {
   RoomType,
   SharingType,
   RoomStatus,
-  ServiceType,
-  UrgencyLevel,
-  ServiceStatus,
-  PaymentType,
-  PaymentStatus,
-  AdmissionStatus,
-  BookingStatus,
 } from '@prisma/client';
 
 const prisma = new PrismaClient();
@@ -167,7 +160,7 @@ async function main() {
     },
   });
 
-  console.log('Seeding rooms across all 3 Nook Living hostels...');
+  console.log('Seeding vacant rooms across all 3 Nook Living hostels...');
   const roomsData = [
     // Nook Living Koramangala Hub (6 rooms)
     {
@@ -180,13 +173,13 @@ async function main() {
       type: RoomType.DELUXE_AC,
       sharing: SharingType.SINGLE,
       capacity: 1,
-      occupiedBeds: 1,
+      occupiedBeds: 0,
       priceMonthly: 15500,
       securityDeposit: 15500,
       amenities: ['Inverter Split AC', 'Attached Bath', 'Study Desk', 'Wardrobe', 'Smart TV'],
       images: ['https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80'],
       description: 'Private Deluxe AC single studio at Nook Living Koramangala.',
-      status: RoomStatus.FULL,
+      status: RoomStatus.AVAILABLE,
     },
     {
       roomNumber: 'NLK-102',
@@ -198,13 +191,13 @@ async function main() {
       type: RoomType.DELUXE_AC,
       sharing: SharingType.DOUBLE,
       capacity: 2,
-      occupiedBeds: 2,
+      occupiedBeds: 0,
       priceMonthly: 10500,
       securityDeposit: 10500,
       amenities: ['Split AC', 'Attached Bath with Geyser', 'Dual Study Desks', 'Full Wardrobes'],
       images: ['https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&q=80'],
       description: 'Twin-sharing Deluxe AC room with balcony access.',
-      status: RoomStatus.FULL,
+      status: RoomStatus.AVAILABLE,
     },
     {
       roomNumber: 'NLK-201',
@@ -216,13 +209,13 @@ async function main() {
       type: RoomType.SUPER_DELUXE_AC,
       sharing: SharingType.SINGLE,
       capacity: 1,
-      occupiedBeds: 1,
+      occupiedBeds: 0,
       priceMonthly: 18500,
       securityDeposit: 20000,
       amenities: ['Dual Split AC', 'Rain Shower', 'Queen Bed', 'Private Balcony', 'Mini Fridge'],
       images: ['https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=800&q=80'],
       description: 'Executive single suite on the 2nd floor.',
-      status: RoomStatus.FULL,
+      status: RoomStatus.AVAILABLE,
     },
     {
       roomNumber: 'NLK-202',
@@ -234,7 +227,7 @@ async function main() {
       type: RoomType.DORMITORY,
       sharing: SharingType.FOUR_SHARING,
       capacity: 4,
-      occupiedBeds: 1,
+      occupiedBeds: 0,
       priceMonthly: 7200,
       securityDeposit: 7500,
       amenities: ['Air Conditioner', '4 Lockers', 'Attached Washroom', 'Study Pods'],
@@ -252,7 +245,7 @@ async function main() {
       type: RoomType.DORMITORY,
       sharing: SharingType.FOUR_SHARING,
       capacity: 4,
-      occupiedBeds: 1,
+      occupiedBeds: 0,
       priceMonthly: 7000,
       securityDeposit: 7000,
       amenities: ['BLDC Fans', '4 Lockers', 'Study Desks', 'Cross Ventilation'],
@@ -290,13 +283,13 @@ async function main() {
       type: RoomType.SINGLE,
       sharing: SharingType.SINGLE,
       capacity: 1,
-      occupiedBeds: 1,
+      occupiedBeds: 0,
       priceMonthly: 14000,
       securityDeposit: 14000,
       amenities: ['Inverter AC', 'Attached Bath', 'LAN Port', 'Study Desk'],
       images: ['https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80'],
       description: 'Single studio near Powai tech corridor.',
-      status: RoomStatus.FULL,
+      status: RoomStatus.AVAILABLE,
     },
     {
       roomNumber: 'NLP-201',
@@ -308,13 +301,13 @@ async function main() {
       type: RoomType.DELUXE_AC,
       sharing: SharingType.DOUBLE,
       capacity: 2,
-      occupiedBeds: 2,
+      occupiedBeds: 0,
       priceMonthly: 10500,
       securityDeposit: 10500,
       amenities: ['Inverter AC', 'Attached Bath', 'Balcony', 'Wardrobes'],
       images: ['https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=800&q=80'],
       description: 'Twin-sharing deluxe room on 2nd floor.',
-      status: RoomStatus.FULL,
+      status: RoomStatus.AVAILABLE,
     },
     {
       roomNumber: 'NLP-202',
@@ -367,8 +360,8 @@ async function main() {
       securityDeposit: 6000,
       amenities: ['AC', '6 Lockers', 'Renovated Washrooms'],
       images: ['https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80'],
-      description: 'Scheduled AC maintenance and electrical upgrade.',
-      status: RoomStatus.UNDER_MAINTENANCE,
+      description: '6-sharing dormitory on 4th floor.',
+      status: RoomStatus.AVAILABLE,
     },
 
     // Nook Living Viman Nagar (4 rooms)
@@ -382,13 +375,13 @@ async function main() {
       type: RoomType.SINGLE,
       sharing: SharingType.SINGLE,
       capacity: 1,
-      occupiedBeds: 1,
+      occupiedBeds: 0,
       priceMonthly: 11500,
       securityDeposit: 11500,
       amenities: ['Split AC', 'Attached Bath', 'Study Desk', 'Wardrobe'],
       images: ['https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80'],
       description: 'Single student room with private bathroom.',
-      status: RoomStatus.FULL,
+      status: RoomStatus.AVAILABLE,
     },
     {
       roomNumber: 'NLV-201',
@@ -400,7 +393,7 @@ async function main() {
       type: RoomType.NORMAL_NON_AC,
       sharing: SharingType.DOUBLE,
       capacity: 2,
-      occupiedBeds: 1,
+      occupiedBeds: 0,
       priceMonthly: 8500,
       securityDeposit: 8500,
       amenities: ['Ceiling Fan', 'Attached Bath', 'Dual Study Tables', 'Balcony'],
@@ -446,579 +439,11 @@ async function main() {
     },
   ];
 
-  const createdRooms: Record<string, any> = {};
   for (const r of roomsData) {
-    const created = await prisma.room.create({ data: r });
-    createdRooms[r.roomNumber] = created;
+    await prisma.room.create({ data: r });
   }
 
-  console.log('Seeding 12 students (admissions, bookings, paid & unpaid fees)...');
-
-  interface StudentSeed {
-    fullName: string;
-    email: string;
-    phone: string;
-    gender: string;
-    dob: string;
-    college: string;
-    guardianName: string;
-    guardianPhone: string;
-    address: string;
-    idType: string;
-    idNumber: string;
-    pref: RoomType;
-    food: string;
-    status: AdmissionStatus;
-    roomNumber?: string;
-    notes: string;
-    bookingNumber?: string;
-    checkInDate?: Date;
-    tenureMonths?: number;
-    payment?: {
-      status: PaymentStatus;
-      type: PaymentType;
-      amount: number;
-      method: string;
-      paidAt: Date;
-      extraDeposit?: number;
-    };
-  }
-
-  const students: StudentSeed[] = [
-    // --- PAID STUDENTS (7) ---
-    {
-      fullName: 'Aarav Sharma',
-      email: 'aarav.sharma@student.nooklivings.com',
-      phone: '+91 98765 43210',
-      gender: 'Male',
-      dob: '2004-05-14',
-      college: 'RV College of Engineering (B.Tech CS)',
-      guardianName: 'Rajesh Sharma',
-      guardianPhone: '+91 98111 22334',
-      address: 'House 42, Sector 15, Chandigarh',
-      idType: 'Aadhaar Card',
-      idNumber: '7845-9821-3401',
-      pref: RoomType.DELUXE_AC,
-      food: 'Vegetarian',
-      status: AdmissionStatus.ADMITTED,
-      roomNumber: 'NLK-101',
-      notes: 'Room rent & deposit fully paid.',
-      bookingNumber: 'NL-2026-001',
-      checkInDate: new Date('2026-10-01'),
-      tenureMonths: 6,
-      payment: {
-        status: PaymentStatus.SUCCESS,
-        type: PaymentType.ROOM_RENT,
-        amount: 15500,
-        method: 'UPI (GPay)',
-        paidAt: new Date('2026-11-02T09:30:00Z'),
-        extraDeposit: 15500,
-      },
-    },
-    {
-      fullName: 'Diya Nair',
-      email: 'diya.nair@student.nooklivings.com',
-      phone: '+91 98450 11223',
-      gender: 'Female',
-      dob: '2004-08-19',
-      college: 'Christ University (BBA Finance)',
-      guardianName: 'Suresh Nair',
-      guardianPhone: '+91 98450 99881',
-      address: '14 Rose Villa, Edappally, Kochi',
-      idType: 'Passport',
-      idNumber: 'Z4129801',
-      pref: RoomType.DELUXE_AC,
-      food: 'Non-Vegetarian',
-      status: AdmissionStatus.ADMITTED,
-      roomNumber: 'NLK-102',
-      notes: 'Paid November rent and security deposit.',
-      bookingNumber: 'NL-2026-002',
-      checkInDate: new Date('2026-10-10'),
-      tenureMonths: 11,
-      payment: {
-        status: PaymentStatus.SUCCESS,
-        type: PaymentType.ROOM_RENT,
-        amount: 10500,
-        method: 'UPI (PhonePe)',
-        paidAt: new Date('2026-11-04T11:15:00Z'),
-        extraDeposit: 10500,
-      },
-    },
-    {
-      fullName: 'Kabir Malhotra',
-      email: 'kabir.malhotra@student.nooklivings.com',
-      phone: '+91 98201 77412',
-      gender: 'Male',
-      dob: '2003-12-03',
-      college: 'IIM Bangalore (Exec Cert)',
-      guardianName: 'Vikram Malhotra',
-      guardianPhone: '+91 98201 00412',
-      address: 'B-18, Greater Kailash, New Delhi',
-      idType: 'Aadhaar Card',
-      idNumber: '6612-3390-8812',
-      pref: RoomType.DELUXE_AC,
-      food: 'Non-Vegetarian',
-      status: AdmissionStatus.ADMITTED,
-      roomNumber: 'NLK-102',
-      notes: 'Room rent settled via Credit Card.',
-      bookingNumber: 'NL-2026-003',
-      checkInDate: new Date('2026-10-15'),
-      tenureMonths: 6,
-      payment: {
-        status: PaymentStatus.SUCCESS,
-        type: PaymentType.ROOM_RENT,
-        amount: 10500,
-        method: 'Credit Card (Visa)',
-        paidAt: new Date('2026-11-05T14:40:00Z'),
-      },
-    },
-    {
-      fullName: 'Ananya Iyer',
-      email: 'ananya.iyer@student.nooklivings.com',
-      phone: '+91 97400 55678',
-      gender: 'Female',
-      dob: '2004-03-27',
-      college: 'IIIT Bangalore (M.Tech AI)',
-      guardianName: 'Ramesh Iyer',
-      guardianPhone: '+91 97400 11220',
-      address: '29 Mylapore Street, Chennai',
-      idType: 'Aadhaar Card',
-      idNumber: '5519-4402-7781',
-      pref: RoomType.SUPER_DELUXE_AC,
-      food: 'Vegetarian',
-      status: AdmissionStatus.ADMITTED,
-      roomNumber: 'NLK-201',
-      notes: 'Suite rent + mess fee paid in full.',
-      bookingNumber: 'NL-2026-004',
-      checkInDate: new Date('2026-09-20'),
-      tenureMonths: 12,
-      payment: {
-        status: PaymentStatus.SUCCESS,
-        type: PaymentType.ROOM_RENT,
-        amount: 18500,
-        method: 'NetBanking (HDFC)',
-        paidAt: new Date('2026-11-03T10:00:00Z'),
-      },
-    },
-    {
-      fullName: 'Rohan Deshmukh',
-      email: 'rohan.deshmukh@student.nooklivings.com',
-      phone: '+91 97665 11223',
-      gender: 'Male',
-      dob: '2005-02-18',
-      college: 'IIT Bombay (B.Tech Mech)',
-      guardianName: 'Anil Deshmukh',
-      guardianPhone: '+91 97665 88990',
-      address: 'Flat 12, Lotus Park, Nashik',
-      idType: 'Student ID',
-      idNumber: 'IITB-2025-089',
-      pref: RoomType.SINGLE,
-      food: 'Non-Vegetarian',
-      status: AdmissionStatus.ADMITTED,
-      roomNumber: 'NLP-101',
-      notes: 'Powai studio rent + deposit settled.',
-      bookingNumber: 'NL-2026-005',
-      checkInDate: new Date('2026-10-05'),
-      tenureMonths: 6,
-      payment: {
-        status: PaymentStatus.SUCCESS,
-        type: PaymentType.ROOM_RENT,
-        amount: 14000,
-        method: 'UPI (GPay)',
-        paidAt: new Date('2026-11-06T16:20:00Z'),
-        extraDeposit: 14000,
-      },
-    },
-    {
-      fullName: 'Meera Krishnan',
-      email: 'meera.krishnan@student.nooklivings.com',
-      phone: '+91 98192 33445',
-      gender: 'Female',
-      dob: '2004-07-11',
-      college: 'NMIMS Mumbai (MBA)',
-      guardianName: 'Krishnan V',
-      guardianPhone: '+91 98192 99001',
-      address: '104 Sea Breeze, Kozhikode',
-      idType: 'Passport',
-      idNumber: 'P9942108',
-      pref: RoomType.DELUXE_AC,
-      food: 'Vegetarian',
-      status: AdmissionStatus.ADMITTED,
-      roomNumber: 'NLP-201',
-      notes: 'Paid current month rent.',
-      bookingNumber: 'NL-2026-006',
-      checkInDate: new Date('2026-10-12'),
-      tenureMonths: 10,
-      payment: {
-        status: PaymentStatus.SUCCESS,
-        type: PaymentType.ROOM_RENT,
-        amount: 10500,
-        method: 'UPI (Paytm)',
-        paidAt: new Date('2026-11-07T12:10:00Z'),
-      },
-    },
-    {
-      fullName: 'Siddharth Rao',
-      email: 'siddharth.rao@student.nooklivings.com',
-      phone: '+91 98901 66778',
-      gender: 'Male',
-      dob: '2004-01-25',
-      college: 'Symbiosis Institute of Tech',
-      guardianName: 'Prakash Rao',
-      guardianPhone: '+91 98901 11220',
-      address: '8-2-120 Jubilee Hills, Hyderabad',
-      idType: 'Aadhaar Card',
-      idNumber: '8821-7745-1903',
-      pref: RoomType.SINGLE,
-      food: 'Non-Vegetarian',
-      status: AdmissionStatus.ADMITTED,
-      roomNumber: 'NLV-101',
-      notes: 'Viman Nagar rent paid via Cash at Desk.',
-      bookingNumber: 'NL-2026-007',
-      checkInDate: new Date('2026-10-18'),
-      tenureMonths: 6,
-      payment: {
-        status: PaymentStatus.SUCCESS,
-        type: PaymentType.ROOM_RENT,
-        amount: 11500,
-        method: 'Cash at Desk',
-        paidAt: new Date('2026-11-08T15:05:00Z'),
-      },
-    },
-
-    // --- UNPAID / PENDING / FAILED FEE STUDENTS (5) ---
-    {
-      fullName: 'Kunal Verma',
-      email: 'kunal.verma@student.nooklivings.com',
-      phone: '+91 98333 44556',
-      gender: 'Male',
-      dob: '2005-04-09',
-      college: 'Jain University (BCA)',
-      guardianName: 'Sandeep Verma',
-      guardianPhone: '+91 98333 00112',
-      address: '33 Civil Lines, Jaipur',
-      idType: 'Aadhaar Card',
-      idNumber: '4421-9087-1234',
-      pref: RoomType.DORMITORY,
-      food: 'Vegetarian',
-      status: AdmissionStatus.ADMITTED,
-      roomNumber: 'NLK-202',
-      notes: 'Room allocated — monthly rent fee PENDING.',
-      bookingNumber: 'NL-2026-008',
-      checkInDate: new Date('2026-11-10'),
-      tenureMonths: 6,
-      payment: {
-        status: PaymentStatus.PENDING,
-        type: PaymentType.ROOM_RENT,
-        amount: 7200,
-        method: 'UPI (Pending)',
-        paidAt: new Date('2026-11-25T10:00:00Z'),
-      },
-    },
-    {
-      fullName: 'Sneha Kulkarni',
-      email: 'sneha.kulkarni@student.nooklivings.com',
-      phone: '+91 98230 77889',
-      gender: 'Female',
-      dob: '2004-09-12',
-      college: 'KJ Somaiya College (MBA)',
-      guardianName: 'Milind Kulkarni',
-      guardianPhone: '+91 98230 11229',
-      address: '15 Kothrud, Pune',
-      idType: 'Aadhaar Card',
-      idNumber: '3310-6542-9981',
-      pref: RoomType.DELUXE_AC,
-      food: 'Vegetarian',
-      status: AdmissionStatus.ADMITTED,
-      roomNumber: 'NLP-201',
-      notes: 'Checked in — security deposit + rent payment PENDING.',
-      bookingNumber: 'NL-2026-009',
-      checkInDate: new Date('2026-11-15'),
-      tenureMonths: 6,
-      payment: {
-        status: PaymentStatus.PENDING,
-        type: PaymentType.SECURITY_DEPOSIT,
-        amount: 10500,
-        method: 'NetBanking (Pending)',
-        paidAt: new Date('2026-11-26T14:30:00Z'),
-      },
-    },
-    {
-      fullName: 'Vikram Mehta',
-      email: 'vikram.mehta@student.nooklivings.com',
-      phone: '+91 98444 55667',
-      gender: 'Male',
-      dob: '2003-10-30',
-      college: 'BMS College of Engineering',
-      guardianName: 'Harish Mehta',
-      guardianPhone: '+91 98444 99002',
-      address: '91 Navrangpura, Ahmedabad',
-      idType: 'Student ID',
-      idNumber: 'BMS-2025-411',
-      pref: RoomType.DORMITORY,
-      food: 'Vegetarian',
-      status: AdmissionStatus.ADMITTED,
-      roomNumber: 'NLK-301',
-      notes: 'UPI fee attempt FAILED — follow up required.',
-      bookingNumber: 'NL-2026-010',
-      checkInDate: new Date('2026-11-18'),
-      tenureMonths: 6,
-      payment: {
-        status: PaymentStatus.FAILED,
-        type: PaymentType.ROOM_RENT,
-        amount: 7000,
-        method: 'UPI (GPay)',
-        paidAt: new Date('2026-11-27T18:15:00Z'),
-      },
-    },
-    {
-      fullName: 'Neha Joshi',
-      email: 'neha.joshi@student.nooklivings.com',
-      phone: '+91 98555 66778',
-      gender: 'Female',
-      dob: '2005-06-04',
-      college: 'MIT World Peace University',
-      guardianName: 'Deepak Joshi',
-      guardianPhone: '+91 98555 11220',
-      address: '22 Mall Road, Dehradun',
-      idType: 'Aadhaar Card',
-      idNumber: '9912-4431-7802',
-      pref: RoomType.NORMAL_NON_AC,
-      food: 'Vegetarian',
-      status: AdmissionStatus.ADMITTED,
-      roomNumber: 'NLV-201',
-      notes: 'Resident moved in — November rent fee PENDING.',
-      bookingNumber: 'NL-2026-011',
-      checkInDate: new Date('2026-11-20'),
-      tenureMonths: 6,
-      payment: {
-        status: PaymentStatus.PENDING,
-        type: PaymentType.ROOM_RENT,
-        amount: 8500,
-        method: 'Cash at Desk (Due)',
-        paidAt: new Date('2026-11-28T09:00:00Z'),
-      },
-    },
-    {
-      fullName: 'Priya Patel',
-      email: 'priya.patel@student.nooklivings.com',
-      phone: '+91 98222 33445',
-      gender: 'Female',
-      dob: '2004-11-20',
-      college: 'National Institute of Design',
-      guardianName: 'Kirit Patel',
-      guardianPhone: '+91 98222 99887',
-      address: '203 Sunrise Tower, Surat',
-      idType: 'Passport',
-      idNumber: 'P8923011',
-      pref: RoomType.DELUXE_AC,
-      food: 'Vegetarian',
-      status: AdmissionStatus.APPROVED,
-      notes: 'Approved — intake & room fee not paid yet.',
-      payment: {
-        status: PaymentStatus.PENDING,
-        type: PaymentType.ADMISSION_FEE,
-        amount: 2500,
-        method: 'Online (Unpaid)',
-        paidAt: new Date('2026-11-29T12:00:00Z'),
-      },
-    },
-    {
-      fullName: 'Ishaan Gupta',
-      email: 'ishaan.gupta@student.nooklivings.com',
-      phone: '+91 97111 88992',
-      gender: 'Male',
-      dob: '2005-01-17',
-      college: 'PES University (B.Tech ECE)',
-      guardianName: 'Manoj Gupta',
-      guardianPhone: '+91 97111 22330',
-      address: '55 Gomti Nagar, Lucknow',
-      idType: 'Aadhaar Card',
-      idNumber: '7741-2209-6631',
-      pref: RoomType.SINGLE,
-      food: 'Non-Vegetarian',
-      status: AdmissionStatus.PENDING,
-      notes: 'New application — document check & fee payment pending.',
-    },
-  ];
-
-  let invoiceSeq = 1001;
-  let txnSeq = 90201;
-
-  for (const s of students) {
-    const room = s.roomNumber ? createdRooms[s.roomNumber] : undefined;
-
-    await prisma.admission.create({
-      data: {
-        fullName: s.fullName,
-        email: s.email,
-        phone: s.phone,
-        gender: s.gender,
-        dateOfBirth: s.dob,
-        collegeOrWork: s.college,
-        guardianName: s.guardianName,
-        guardianPhone: s.guardianPhone,
-        address: s.address,
-        idProofType: s.idType,
-        idProofNumber: s.idNumber,
-        roomTypePreference: s.pref,
-        foodPreference: s.food,
-        status: s.status,
-        assignedRoomId: room ? room.id : null,
-        notes: s.notes,
-        admittedAt: s.status === AdmissionStatus.ADMITTED ? s.checkInDate || new Date() : null,
-      },
-    });
-
-    let bookingId: string | undefined;
-    if (room && s.bookingNumber) {
-      const booking = await prisma.booking.create({
-        data: {
-          bookingNumber: s.bookingNumber,
-          residentName: s.fullName,
-          residentEmail: s.email,
-          residentPhone: s.phone,
-          roomId: room.id,
-          checkInDate: s.checkInDate || new Date(),
-          tenureMonths: s.tenureMonths || 6,
-          monthlyRent: room.priceMonthly,
-          securityDeposit: room.securityDeposit,
-          totalAmount: room.priceMonthly + room.securityDeposit,
-          status: BookingStatus.CONFIRMED,
-        },
-      });
-      bookingId = booking.id;
-    }
-
-    if (s.payment) {
-      await prisma.payment.create({
-        data: {
-          transactionId: `TXN-NL-${txnSeq++}`,
-          invoiceNumber: `INV-2026-${invoiceSeq++}`,
-          bookingId,
-          payerName: s.fullName,
-          payerEmail: s.email,
-          amount: s.payment.amount,
-          paymentType: s.payment.type,
-          paymentMethod: s.payment.method,
-          status: s.payment.status,
-          paidAt: s.payment.paidAt,
-        },
-      });
-
-      if (s.payment.extraDeposit) {
-        await prisma.payment.create({
-          data: {
-            transactionId: `TXN-NL-${txnSeq++}`,
-            invoiceNumber: `INV-2026-${invoiceSeq++}`,
-            bookingId,
-            payerName: s.fullName,
-            payerEmail: s.email,
-            amount: s.payment.extraDeposit,
-            paymentType: PaymentType.SECURITY_DEPOSIT,
-            paymentMethod: s.payment.method,
-            status: PaymentStatus.SUCCESS,
-            paidAt: s.payment.paidAt,
-          },
-        });
-      }
-    }
-  }
-
-  // Extra mess fee & service payment records
-  await prisma.payment.createMany({
-    data: [
-      {
-        transactionId: `TXN-NL-${txnSeq++}`,
-        invoiceNumber: `INV-2026-${invoiceSeq++}`,
-        payerName: 'Ananya Iyer',
-        payerEmail: 'ananya.iyer@student.nooklivings.com',
-        amount: 3800,
-        paymentType: PaymentType.MESS_FEE,
-        paymentMethod: 'UPI (GPay)',
-        status: PaymentStatus.SUCCESS,
-        paidAt: new Date('2026-11-10T08:30:00Z'),
-      },
-      {
-        transactionId: `TXN-NL-${txnSeq++}`,
-        invoiceNumber: `INV-2026-${invoiceSeq++}`,
-        payerName: 'Siddharth Rao',
-        payerEmail: 'siddharth.rao@student.nooklivings.com',
-        amount: 450,
-        paymentType: PaymentType.SERVICE_CHARGE,
-        paymentMethod: 'UPI (PhonePe)',
-        status: PaymentStatus.SUCCESS,
-        paidAt: new Date('2026-11-12T17:45:00Z'),
-      },
-    ],
-  });
-
-  console.log('Seeding maintenance & service requests...');
-  await prisma.serviceRequest.createMany({
-    data: [
-      {
-        residentName: 'Aarav Sharma',
-        residentPhone: '+91 98765 43210',
-        roomNumber: 'NLK-101',
-        serviceType: ServiceType.ROOM_CLEANING,
-        preferredDate: new Date('2026-12-03'),
-        timeSlot: '09:00 AM - 11:00 AM',
-        urgency: UrgencyLevel.NORMAL,
-        instructions: 'Deep sweep, mop, and washroom sanitization.',
-        status: ServiceStatus.ASSIGNED,
-        assignedStaff: 'Ramesh Kumar (Housekeeping)',
-      },
-      {
-        residentName: 'Kunal Verma',
-        residentPhone: '+91 98333 44556',
-        roomNumber: 'NLK-202',
-        serviceType: ServiceType.AC_MAINTENANCE,
-        preferredDate: new Date('2026-12-03'),
-        timeSlot: '02:00 PM - 04:00 PM',
-        urgency: UrgencyLevel.HIGH,
-        instructions: 'AC cooling efficiency dropped, filter cleaning needed.',
-        status: ServiceStatus.REQUESTED,
-      },
-      {
-        residentName: 'Diya Nair',
-        residentPhone: '+91 98450 11223',
-        roomNumber: 'NLK-102',
-        serviceType: ServiceType.LAUNDRY,
-        preferredDate: new Date('2026-12-01'),
-        timeSlot: '04:00 PM - 06:00 PM',
-        urgency: UrgencyLevel.NORMAL,
-        instructions: '2 bedsheets and 5 shirts for steam wash & fold.',
-        status: ServiceStatus.COMPLETED,
-        assignedStaff: 'Sunita Devi (Laundry Care)',
-        resolutionNotes: 'Washed, pressed, and delivered to room.',
-      },
-      {
-        residentName: 'Rohan Deshmukh',
-        residentPhone: '+91 97665 11223',
-        roomNumber: 'NLP-101',
-        serviceType: ServiceType.PLUMBING,
-        preferredDate: new Date('2026-12-02'),
-        timeSlot: '11:00 AM - 01:00 PM',
-        urgency: UrgencyLevel.EMERGENCY,
-        instructions: 'Bathroom tap leaking continuously.',
-        status: ServiceStatus.IN_PROGRESS,
-        assignedStaff: 'Mahesh Yadav (Plumbing)',
-      },
-      {
-        residentName: 'Neha Joshi',
-        residentPhone: '+91 98555 66778',
-        roomNumber: 'NLV-201',
-        serviceType: ServiceType.ELECTRICAL,
-        preferredDate: new Date('2026-12-04'),
-        timeSlot: '10:00 AM - 12:00 PM',
-        urgency: UrgencyLevel.NORMAL,
-        instructions: 'Study desk lamp socket loose.',
-        status: ServiceStatus.REQUESTED,
-      },
-    ],
-  });
-
-  console.log('Nook Living seed completed: 3 hostels, 15 rooms, 13 students, paid & pending/failed fees!');
+  console.log('Nook Living seed completed: 3 hostels, 15 vacant rooms, 8 facilities (0 dummy residents).');
 }
 
 main()

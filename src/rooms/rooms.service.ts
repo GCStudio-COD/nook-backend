@@ -361,6 +361,7 @@ export class RoomsService {
       where: { id },
       data: {
         ...data,
+        hostelId: data.hostelId || undefined,
         roomNumber: data.roomNumber ? data.roomNumber.toUpperCase() : undefined,
         floor: data.floor !== undefined ? Number(data.floor) : undefined,
         capacity: data.capacity !== undefined ? Number(data.capacity) : undefined,

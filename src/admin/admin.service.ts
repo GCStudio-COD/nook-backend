@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { RoomStatus, AdmissionStatus, ServiceStatus, PaymentStatus, UrgencyLevel, RoomType } from '@prisma/client';
+import { RoomStatus, AdmissionStatus, ServiceStatus, PaymentStatus, PaymentType, BookingStatus, UrgencyLevel, RoomType } from '@prisma/client';
 
 @Injectable()
 export class AdminService {
@@ -191,5 +191,293 @@ export class AdminService {
       byMethod,
       recentTransactions: payments.slice(0, 10),
     };
+  }
+
+  /**
+   * Unified directory of all hostel residents with room, campus, and fee payment status
+   */
+  async getAllResidents() {
+    const [bookings, admissions, payments, openServices] = await Promise.all([
+      this.prisma.booking.findMany({
+        where: { status: { not: 'CANCELLED' } },
+        include: {
+          room: { include: { hostel: true } },
+          payments: true,
+        },
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.admission.findMany({
+        where: { status: AdmissionStatus.ADMITTED },
+        include: {
+          assignedRoom: { include: { hostel: true } },
+        },
+        orderBy: { admittedAt: 'desc' },
+      }),
+      this.prisma.payment.findMany({
+        orderBy: { paidAt: 'desc' },
+      }),
+      this.prisma.serviceRequest.findMany({
+        where: { status: { in: [ServiceStatus.REQUESTED, ServiceStatus.ASSIGNED, ServiceStatus.IN_PROGRESS] } },
+      }),
+    ]);
+
+    const admByEmail = new Map<string, any>();
+    const admByName = new Map<string, any>();
+    for (const adm of admissions) {
+      if (adm.email) admByEmail.set(adm.email.toLowerCase(), adm);
+      if (adm.fullName) admByName.set(adm.fullName.toLowerCase(), adm);
+    }
+
+    const resolveFeeState = (residentEmail?: string, residentName?: string, linkedPayments: any[] = []) => {
+      const emailKey = (residentEmail || '').toLowerCase();
+      const nameKey = (residentName || '').toLowerCase();
+      const seenIds = new Set(linkedPayments.map((p) => p.id));
+      const matched = [
+        ...linkedPayments,
+        ...payments.filter(
+          (p) =>
+            !seenIds.has(p.id) &&
+            ((emailKey && (p.payerEmail || '').toLowerCase() === emailKey) ||
+              (nameKey && (p.payerName || '').toLowerCase() === nameKey)),
+        ),
+      ];
+
+      const paidRecords = matched.filter((p) => p.status === PaymentStatus.SUCCESS);
+      const pendingRecords = matched.filter((p) => p.status === PaymentStatus.PENDING);
+      const failedRecords = matched.filter((p) => p.status === PaymentStatus.FAILED);
+
+      const totalPaid = paidRecords.reduce((sum, p) => sum + (p.amount || 0), 0);
+      const pendingAmount = [...pendingRecords, ...failedRecords].reduce((sum, p) => sum + (p.amount || 0), 0);
+
+      let feeStatus: 'PAID' | 'PENDING' | 'FAILED' | 'UNPAID' = 'UNPAID';
+      if (pendingRecords.length > 0) feeStatus = 'PENDING';
+      else if (failedRecords.length > 0) feeStatus = 'FAILED';
+      else if (paidRecords.length > 0) feeStatus = 'PAID';
+
+      return { feeStatus, totalPaid, pendingAmount };
+    };
+
+    const countOpenComplaints = (residentName?: string, roomNumber?: string) => {
+      const nameKey = (residentName || '').toLowerCase();
+      const roomKey = (roomNumber || '').toLowerCase();
+      return openServices.filter(
+        (s) =>
+          (nameKey && (s.residentName || '').toLowerCase() === nameKey) ||
+          (roomKey && (s.roomNumber || '').toLowerCase() === roomKey),
+      ).length;
+    };
+
+    const residents: any[] = [];
+    const seenKeys = new Set<string>();
+
+    for (const b of bookings) {
+      const emailKey = (b.residentEmail || '').toLowerCase();
+      const nameKey = (b.residentName || '').toLowerCase();
+      if (emailKey) seenKeys.add(emailKey);
+      if (nameKey) seenKeys.add(nameKey);
+
+      const adm = admByEmail.get(emailKey) || admByName.get(nameKey);
+      const fee = resolveFeeState(b.residentEmail, b.residentName, b.payments || []);
+      const roomNumber = b.room?.roomNumber;
+
+      residents.push({
+        id: b.id,
+        bookingId: b.id,
+        bookingNumber: b.bookingNumber,
+        admissionId: adm?.id || null,
+        fullName: b.residentName,
+        email: b.residentEmail,
+        phone: b.residentPhone,
+        gender: adm?.gender || null,
+        collegeOrWork: adm?.collegeOrWork || null,
+        guardianName: adm?.guardianName || null,
+        guardianPhone: adm?.guardianPhone || null,
+        address: adm?.address || null,
+        idProofType: adm?.idProofType || null,
+        idProofNumber: adm?.idProofNumber || null,
+        hostelId: b.room?.hostel?.id || null,
+        hostelName: b.room?.hostel?.name || 'Nook Living',
+        roomId: b.room?.id || null,
+        roomNumber: roomNumber || null,
+        floor: b.room?.floor ?? null,
+        wing: b.room?.wing || null,
+        roomType: b.room?.type || null,
+        sharing: b.room?.sharing || null,
+        checkInDate: b.checkInDate,
+        tenureMonths: b.tenureMonths,
+        monthlyRent: b.monthlyRent,
+        securityDeposit: b.securityDeposit,
+        feeStatus: fee.feeStatus,
+        totalPaid: fee.totalPaid,
+        pendingAmount: fee.pendingAmount || (fee.feeStatus === 'UNPAID' ? b.monthlyRent : 0),
+        openComplaints: countOpenComplaints(b.residentName, roomNumber),
+      });
+    }
+
+    // Include admitted students who don't have a booking row yet
+    for (const adm of admissions) {
+      const emailKey = (adm.email || '').toLowerCase();
+      const nameKey = (adm.fullName || '').toLowerCase();
+      if ((emailKey && seenKeys.has(emailKey)) || (nameKey && seenKeys.has(nameKey))) continue;
+
+      const fee = resolveFeeState(adm.email, adm.fullName, []);
+      const room = adm.assignedRoom;
+
+      residents.push({
+        id: adm.id,
+        bookingId: null,
+        bookingNumber: null,
+        admissionId: adm.id,
+        fullName: adm.fullName,
+        email: adm.email,
+        phone: adm.phone,
+        gender: adm.gender,
+        collegeOrWork: adm.collegeOrWork,
+        guardianName: adm.guardianName,
+        guardianPhone: adm.guardianPhone,
+        address: adm.address,
+        idProofType: adm.idProofType,
+        idProofNumber: adm.idProofNumber,
+        hostelId: room?.hostel?.id || null,
+        hostelName: room?.hostel?.name || 'Nook Living',
+        roomId: room?.id || null,
+        roomNumber: room?.roomNumber || null,
+        floor: room?.floor ?? null,
+        wing: room?.wing || null,
+        roomType: room?.type || adm.roomTypePreference,
+        sharing: room?.sharing || null,
+        checkInDate: adm.admittedAt || adm.createdAt,
+        tenureMonths: 1,
+        monthlyRent: room?.priceMonthly || 0,
+        securityDeposit: room?.securityDeposit || 0,
+        feeStatus: fee.feeStatus,
+        totalPaid: fee.totalPaid,
+        pendingAmount: fee.pendingAmount || (fee.feeStatus === 'UNPAID' ? room?.priceMonthly || 0 : 0),
+        openComplaints: countOpenComplaints(adm.fullName, room?.roomNumber),
+      });
+    }
+
+    const paidCount = residents.filter((r) => r.feeStatus === 'PAID').length;
+    const unpaidCount = residents.length - paidCount;
+    const totalMonthlyRent = residents.reduce((sum, r) => sum + (r.monthlyRent || 0), 0);
+    const activeHostelsCount = new Set(residents.map((r) => r.hostelName).filter(Boolean)).size;
+
+    return {
+      residents,
+      summary: {
+        totalResidents: residents.length,
+        paidCount,
+        unpaidCount,
+        totalMonthlyRent,
+        activeHostelsCount,
+      },
+    };
+  }
+
+  /**
+   * Create a new resident directly with name, phone, email, parent phone, and optional room assignment
+   */
+  async createResident(data: {
+    fullName?: string;
+    phone?: string;
+    email?: string;
+    guardianPhone?: string;
+    roomId?: string;
+    feeStatus?: 'PAID' | 'UNPAID';
+    paymentMethod?: string;
+  }) {
+    const fullName = (data.fullName || '').trim();
+    const phone = (data.phone || '').trim();
+    const email = (data.email || '').trim();
+    const guardianPhone = (data.guardianPhone || '').trim();
+
+    if (!fullName || !phone || !email || !guardianPhone) {
+      throw new BadRequestException('Resident name, phone number, email, and parent phone number are required.');
+    }
+
+    const roomId = data.roomId?.trim() || undefined;
+    let targetRoom: any = null;
+
+    if (roomId) {
+      targetRoom = await this.prisma.room.findUnique({ where: { id: roomId } });
+      if (!targetRoom) {
+        throw new NotFoundException('Selected room was not found.');
+      }
+      if (targetRoom.occupiedBeds >= targetRoom.capacity) {
+        throw new BadRequestException(`Room ${targetRoom.roomNumber} has no vacant beds available.`);
+      }
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      const admission = await tx.admission.create({
+        data: {
+          fullName,
+          email,
+          phone,
+          gender: 'Not specified',
+          guardianName: 'Parent / Guardian',
+          guardianPhone,
+          address: 'Provided on onboarding',
+          idProofType: 'Pending',
+          idProofNumber: 'Pending',
+          roomTypePreference: targetRoom ? targetRoom.type : RoomType.SINGLE,
+          status: AdmissionStatus.ADMITTED,
+          assignedRoomId: targetRoom ? targetRoom.id : null,
+          notes: 'Added directly via All Residents directory',
+          admittedAt: new Date(),
+        },
+      });
+
+      let booking: any = null;
+      if (targetRoom) {
+        const bookingNumber = `NL-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+        booking = await tx.booking.create({
+          data: {
+            bookingNumber,
+            residentName: fullName,
+            residentEmail: email,
+            residentPhone: phone,
+            roomId: targetRoom.id,
+            checkInDate: new Date(),
+            tenureMonths: 6,
+            monthlyRent: targetRoom.priceMonthly,
+            securityDeposit: targetRoom.securityDeposit,
+            totalAmount: targetRoom.priceMonthly + targetRoom.securityDeposit,
+            status: BookingStatus.CONFIRMED,
+          },
+        });
+
+        const newOccupied = targetRoom.occupiedBeds + 1;
+        await tx.room.update({
+          where: { id: targetRoom.id },
+          data: {
+            occupiedBeds: newOccupied,
+            status: newOccupied >= targetRoom.capacity ? RoomStatus.FULL : RoomStatus.AVAILABLE,
+          },
+        });
+
+        if (data.feeStatus === 'PAID') {
+          await tx.payment.create({
+            data: {
+              transactionId: `TXN-NL-${Date.now().toString().slice(-7)}`,
+              invoiceNumber: `INV-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
+              bookingId: booking.id,
+              payerName: fullName,
+              payerEmail: email,
+              amount: targetRoom.priceMonthly,
+              paymentType: PaymentType.ROOM_RENT,
+              paymentMethod: data.paymentMethod || 'UPI / Direct',
+              status: PaymentStatus.SUCCESS,
+            },
+          });
+        }
+      }
+
+      return {
+        success: true,
+        admission,
+        booking,
+      };
+    });
   }
 }

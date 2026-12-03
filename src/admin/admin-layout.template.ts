@@ -1,5 +1,5 @@
 export interface AdminLayoutOptions {
-  activeRoute: 'dashboard' | 'hostels' | 'floorplan' | 'admissions' | 'billing' | 'rooms' | 'maintenance';
+  activeRoute: 'dashboard' | 'hostels' | 'floorplan' | 'residents' | 'admissions' | 'billing' | 'rooms' | 'maintenance';
   pageTitle: string;
   breadcrumb: string;
   contentHtml: string;
@@ -12,6 +12,7 @@ function renderSidebarHtml(activeRoute: string, isMobile = false): string {
     { id: 'hostels', label: 'Campuses', href: '/admin/hostels', icon: 'building-2' },
     { id: 'floorplan', label: '2D Floorplan', href: '/admin/floorplan', icon: 'map' },
     { id: 'rooms', label: 'Rooms & Beds', href: '/admin/rooms', icon: 'bed-double' },
+    { id: 'residents', label: 'All Residents', href: '/admin/residents', icon: 'user-check' },
     { id: 'admissions', label: 'Admissions', href: '/admin/admissions', icon: 'users' },
     { id: 'billing', label: 'Billing & Ledger', href: '/admin/billing', icon: 'credit-card' },
     { id: 'maintenance', label: 'Maintenance', href: '/admin/maintenance', icon: 'wrench' },
@@ -772,7 +773,7 @@ export function renderAdminLayout(options: AdminLayoutOptions): string {
         const safeTitle = (n.title || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const safeMsg = (n.message || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const readDot = !n.isRead ? '<span class="w-2 h-2 rounded-full bg-teal-500 shrink-0 mt-1"></span>' : '';
-        const markReadBtn = !n.isRead ? '<button type="button" onclick="markNotificationRead(\'' + n.id + '\')" title="Mark read" class="text-[10px] text-slate-400 hover:text-teal-700 font-semibold cursor-pointer">Mark read</button>' : '';
+        const markReadBtn = !n.isRead ? '<button type="button" onclick="markNotificationRead(\\'' + n.id + '\\')" title="Mark read" class="text-[10px] text-slate-400 hover:text-teal-700 font-semibold cursor-pointer">Mark read</button>' : '';
 
         return '<div class="p-3 hover:bg-slate-50 transition-colors ' + (!n.isRead ? 'bg-teal-50/25' : '') + ' flex items-start gap-2.5 group">' +
           '<div class="w-8 h-8 rounded-xl ' + iconColors + ' flex items-center justify-center shrink-0 shadow-2xs mt-0.5">' +
@@ -795,7 +796,7 @@ export function renderAdminLayout(options: AdminLayoutOptions): string {
                   '<span>' + (n.actionLabel || 'Action') + '</span>' +
                   '<i data-lucide="chevron-right" class="w-2.5 h-2.5"></i>' +
                 '</a>' +
-                '<button type="button" onclick="dismissNotification(\'' + n.id + '\')" title="Dismiss" class="text-slate-300 hover:text-rose-500 p-0.5 cursor-pointer">' +
+                '<button type="button" onclick="dismissNotification(\\'' + n.id + '\\')" title="Dismiss" class="text-slate-300 hover:text-rose-500 p-0.5 cursor-pointer">' +
                   '<i data-lucide="x" class="w-3 h-3"></i>' +
                 '</button>' +
               '</div>' +
@@ -892,7 +893,7 @@ export function renderAdminLayout(options: AdminLayoutOptions): string {
       '<div class="flex-1 min-w-0 text-left">' +
         '<div class="flex items-center justify-between gap-1">' +
           '<h6 class="text-xs font-bold text-slate-900">' + safeTitle + '</h6>' +
-          '<button onclick="this.closest(\'.pointer-events-auto\').remove()" class="text-slate-400 hover:text-slate-600 p-0.5">' +
+          '<button onclick="this.closest(\\'.pointer-events-auto\\').remove()" class="text-slate-400 hover:text-slate-600 p-0.5">' +
             '<i data-lucide="x" class="w-3.5 h-3.5"></i>' +
           '</button>' +
         '</div>' +
@@ -901,7 +902,7 @@ export function renderAdminLayout(options: AdminLayoutOptions): string {
           '<a href="' + (n.actionUrl || '/admin') + '" class="px-2 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-bold shadow-2xs hover:bg-rose-700 transition-colors no-underline">' +
             (n.actionLabel || 'Take Action') +
           '</a>' +
-          '<button onclick="this.closest(\'.pointer-events-auto\').remove()" class="text-[10px] text-slate-400 hover:text-slate-600 font-semibold">' +
+          '<button onclick="this.closest(\\'.pointer-events-auto\\').remove()" class="text-[10px] text-slate-400 hover:text-slate-600 font-semibold">' +
             'Dismiss' +
           '</button>' +
         '</div>' +
