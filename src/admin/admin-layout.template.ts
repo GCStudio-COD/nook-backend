@@ -1,5 +1,5 @@
 export interface AdminLayoutOptions {
-  activeRoute: 'dashboard' | 'hostels' | 'floorplan' | 'residents' | 'admissions' | 'billing' | 'rooms' | 'maintenance';
+  activeRoute: 'dashboard' | 'hostels' | 'floorplan' | 'residents' | 'billing' | 'rooms' | 'maintenance';
   pageTitle: string;
   breadcrumb: string;
   contentHtml: string;
@@ -13,7 +13,6 @@ function renderSidebarHtml(activeRoute: string, isMobile = false): string {
     { id: 'floorplan', label: '2D Floorplan', href: '/admin/floorplan', icon: 'map' },
     { id: 'rooms', label: 'Rooms & Beds', href: '/admin/rooms', icon: 'bed-double' },
     { id: 'residents', label: 'All Residents', href: '/admin/residents', icon: 'user-check' },
-    { id: 'admissions', label: 'Admissions', href: '/admin/admissions', icon: 'users' },
     { id: 'billing', label: 'Billing & Ledger', href: '/admin/billing', icon: 'credit-card' },
     { id: 'maintenance', label: 'Maintenance', href: '/admin/maintenance', icon: 'wrench' },
   ];

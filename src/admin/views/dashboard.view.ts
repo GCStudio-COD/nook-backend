@@ -74,8 +74,8 @@ export function getDashboardViewHtml(): string {
               From real-time room occupancy, biometric gate logs, to instant fee receipts and direct student bed allocations.
             </p>
             <div class="pt-4 flex items-center gap-4">
-              <a href="/admin/admissions" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#2D3748] hover:text-[#319795] transition-colors no-underline">
-                <span>Manage Admissions</span>
+              <a href="/admin/residents" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#2D3748] hover:text-[#319795] transition-colors no-underline">
+                <span>Manage Residents</span>
                 <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
               </a>
               <a href="/admin/rooms" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#319795] hover:underline transition-colors no-underline">
@@ -314,8 +314,8 @@ export function getDashboardViewHtml(): string {
               <span>Live Resident Directory</span>
             </p>
           </div>
-          <a href="/admin/admissions" class="text-xs font-bold text-[#319795] hover:underline no-underline">
-            View All Admissions →
+          <a href="/admin/residents" class="text-xs font-bold text-[#319795] hover:underline no-underline">
+            View All Residents →
           </a>
         </div>
 

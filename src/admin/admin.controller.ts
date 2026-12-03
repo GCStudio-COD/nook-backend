@@ -10,7 +10,6 @@ import { AdminService } from './admin.service';
 import { getDashboardViewHtml } from './views/dashboard.view';
 import { getHostelsViewHtml } from './views/hostels.view';
 import { getFloorplanViewHtml } from './views/floorplan.view';
-import { getAdmissionsViewHtml } from './views/admissions.view';
 import { getBillingViewHtml } from './views/billing.view';
 import { getRoomsViewHtml } from './views/rooms.view';
 import { getResidentsViewHtml } from './views/residents.view';
@@ -57,13 +56,12 @@ export class AdminController {
   }
 
   /**
-   * 4. Admissions & Student Applications View
+   * 4. Legacy Admissions route -> redirect to All Residents
    * GET /admin/admissions
    */
   @Get('admissions')
   getAdmissionsPage(@Res() res: Response) {
-    res.setHeader('Content-Type', 'text/html');
-    return res.send(getAdmissionsViewHtml());
+    return res.redirect('/admin/residents');
   }
 
   /**

@@ -176,8 +176,8 @@ export class NotificationsService {
         botMessage: `${adm.fullName} was approved for ${adm.roomTypePreference.replace(/_/g, ' ')} but hasn't paid any hostel or admission fee yet.`,
         roomNumber,
         residentName: adm.fullName,
-        actionUrl: '/admin/admissions',
-        actionLabel: 'Review Intake',
+        actionUrl: '/admin/residents',
+        actionLabel: 'View Residents',
         createdAt: adm.updatedAt.toISOString(),
       });
     }
@@ -218,8 +218,8 @@ export class NotificationsService {
           : `${adm.fullName} is approved and waiting for room/bed allocation.`,
       roomNumber: adm.assignedRoom?.roomNumber,
       residentName: adm.fullName,
-      actionUrl: '/admin/admissions',
-      actionLabel: 'Open Admissions',
+      actionUrl: '/admin/residents',
+      actionLabel: 'Open Residents',
       createdAt: adm.createdAt.toISOString(),
     }));
   }
@@ -412,8 +412,8 @@ export class NotificationsService {
             urgency: 'NORMAL',
             createdAt: adm.createdAt.toISOString(),
             isRead: this.readIds.has(id),
-            actionUrl: '/admin/admissions',
-            actionLabel: 'Review Intake',
+            actionUrl: '/admin/residents',
+            actionLabel: 'Review Resident',
           });
         }
       }
